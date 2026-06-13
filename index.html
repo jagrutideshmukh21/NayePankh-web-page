@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NayePankh Foundation — Giving Wings To Hope</title>
+<meta name="description" content="NayePankh Foundation is a student-led Indian NGO working to uplift underprivileged communities through education, food distribution, women hygiene awareness, clothing donations, and youth-driven social impact." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+  :root {
+    --navy: #0A0F1E;
+    --navy-mid: #111827;
+    --saffron: #FF6B35;
+    --marigold: #FFB347;
+    --lilac: #9B7FE8;
+    --lilac-light: #C4B0F5;
+    --offwhite: #F0EDE8;
+    --glass: rgba(255,255,255,0.05);
+    --glass-border: rgba(255,255,255,0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--navy);
+    color: var(--offwhite);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  body.light-mode {
+    background: #F8F5F0;
+    color: #1A1A2E;
+    --glass: rgba(0,0,0,0.04);
+    --glass-border: rgba(0,0,0,0.1);
+  }
+
+  /* CUSTOM CURSOR */
+  #cursor {
+    width: 12px; height: 12px;
+    background: var(--saffron);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: screen;
+  }
+  #cursor-glow {
+    width: 40px; height: 40px;
+    border: 1px solid rgba(255,107,53,0.4);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: all 0.15s ease-out;
+  }
+
+  /* SCROLL PROGRESS */
+  #scroll-progress {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: linear-gradient(90deg, var(--saffron), var(--lilac), var(--marigold));
+    z-index: 1000; width: 0%;
+    transition: width 0.1s;
+  }
+
+  /* LOADER */
+  #loader {
+    position: fixed; inset: 0;
+    background: var(--navy);
+    z-index: 9997;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+  }
+  .loader-wing {
+    width: 60px; height: 60px;
+    border: 2px solid transparent;
+    border-top-color: var(--saffron);
+    border-right-color: var(--marigold);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* NAVBAR */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 900;
+    padding: 1rem 2rem;
+    transition: all 0.4s ease;
+  }
+  nav.scrolled {
+    background: rgba(10,15,30,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border);
+    padding: 0.75rem 2rem;
+  }
+  .light-mode nav.scrolled {
+    background: rgba(248,245,240,0.85);
+  }
+  .nav-link {
+    position: relative; overflow: hidden;
+    transition: color 0.3s;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute; bottom: -2px; left: 0;
+    width: 0; height: 2px;
+    background: var(--saffron);
+    transition: width 0.3s ease;
+  }
+  .nav-link:hover::after { width: 100%; }
+  .nav-link:hover { color: var(--saffron); }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 20% 50%, rgba(155,127,232,0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(255,107,53,0.1) 0%, transparent 50%),
+                var(--navy);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  #particles-canvas {
+    position: absolute; inset: 0;
+    pointer-events: none;
+  }
+  .hero-blob {
+    position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.15;
+    animation: float 8s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-30px) scale(1.05); }
+  }
+
+  /* TYPING CURSOR */
+  .typed-cursor { color: var(--saffron); animation: blink 1s infinite; }
+  @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0; } }
+
+  /* STAT CARDS */
+  .stat-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 1.5rem 2rem;
+    text-align: center;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .stat-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255,107,53,0.4);
+  }
+
+  /* BTN STYLES */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--saffron), var(--marigold));
+    color: white; font-weight: 600;
+    padding: 0.85rem 2rem;
+    border-radius: 50px;
+    border: none; cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative; overflow: hidden;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+  }
+  .btn-primary::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--marigold), var(--saffron));
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .btn-primary:hover::before { opacity: 1; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(255,107,53,0.4); }
+  .btn-primary span { position: relative; z-index: 1; }
+
+  .btn-outline {
+    border: 2px solid rgba(255,255,255,0.3);
+    color: white; font-weight: 600;
+    padding: 0.85rem 2rem;
+    border-radius: 50px;
+    background: transparent; cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+  }
+  .btn-outline:hover {
+    border-color: var(--saffron);
+    color: var(--saffron);
+    background: rgba(255,107,53,0.1);
+    transform: translateY(-2px);
+  }
+
+  /* SECTION TITLE */
+  .section-label {
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--saffron);
+    display: inline-block; margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; line-height: 1.15;
+  }
+  .grad-text {
+    background: linear-gradient(135deg, var(--saffron) 0%, var(--marigold) 40%, var(--lilac) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* GLASS CARD */
+  .glass-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    transition: all 0.4s ease;
+  }
+  .glass-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(155,127,232,0.4);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 0 1px rgba(155,127,232,0.2);
+  }
+
+  /* WORK CARDS */
+  .work-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 2rem;
+    transition: all 0.4s ease;
+    position: relative; overflow: hidden;
+  }
+  .work-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 60%, rgba(155,127,232,0.08) 100%);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .work-card:hover::before { opacity: 1; }
+  .work-card:hover {
+    transform: translateY(-8px) rotate(-0.5deg);
+    border-color: rgba(155,127,232,0.5);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.4), 0 0 40px rgba(155,127,232,0.1);
+  }
+  .work-icon {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; margin-bottom: 1.25rem;
+  }
+
+  /* COUNTER */
+  .counter-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 3rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--saffron), var(--marigold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* PROGRESS BAR */
+  .progress-track {
+    background: rgba(255,255,255,0.1);
+    border-radius: 100px; height: 8px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 100px;
+    background: linear-gradient(90deg, var(--saffron), var(--lilac));
+    width: 0%; transition: width 1.5s ease;
+  }
+
+  /* GALLERY */
+  .gallery-item {
+    overflow: hidden; border-radius: 16px;
+    position: relative; cursor: pointer;
+  }
+  .gallery-item img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  .gallery-item:hover img { transform: scale(1.08); }
+  .gallery-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(10,15,30,0.8), transparent);
+    opacity: 0; transition: opacity 0.4s;
+    display: flex; align-items: flex-end; padding: 1.5rem;
+  }
+  .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+  /* TESTIMONIAL */
+  .testimonial-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    border-radius: 20px; padding: 2rem;
+    transition: all 0.3s;
+  }
+
+  /* DONATION CARDS */
+  .donation-card {
+    border: 2px solid var(--glass-border);
+    border-radius: 16px; padding: 1.5rem;
+    text-align: center; cursor: pointer;
+    transition: all 0.3s ease;
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+  }
+  .donation-card:hover, .donation-card.active {
+    border-color: var(--saffron);
+    background: rgba(255,107,53,0.1);
+    transform: scale(1.03);
+  }
+
+  /* FORM INPUTS */
+  .form-input {
+    width: 100%;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 0.85rem 1.25rem;
+    color: inherit;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    transition: border-color 0.3s;
+    outline: none;
+  }
+  .form-input:focus { border-color: var(--saffron); }
+  .form-input::placeholder { color: rgba(255,255,255,0.3); }
+  .light-mode .form-input::placeholder { color: rgba(0,0,0,0.3); }
+
+  /* TIMELINE */
+  .timeline-item { position: relative; padding-left: 2.5rem; padding-bottom: 2.5rem; }
+  .timeline-item::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 2px; background: linear-gradient(to bottom, var(--saffron), var(--lilac));
+  }
+  .timeline-dot {
+    position: absolute; left: -6px; top: 4px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--saffron);
+    box-shadow: 0 0 12px rgba(255,107,53,0.6);
+  }
+
+  /* FLOATING DONATE BTN */
+  #float-donate {
+    position: fixed; bottom: 2rem; right: 2rem;
+    z-index: 800;
+    background: linear-gradient(135deg, var(--saffron), var(--marigold));
+    color: white; font-weight: 700; font-size: 0.85rem;
+    padding: 0.85rem 1.5rem; border-radius: 50px;
+    box-shadow: 0 8px 30px rgba(255,107,53,0.5);
+    cursor: pointer; border: none;
+    animation: pulse-btn 2s ease-in-out infinite;
+    transition: all 0.3s;
+  }
+  #float-donate:hover { transform: scale(1.05); box-shadow: 0 12px 40px rgba(255,107,53,0.7); }
+  @keyframes pulse-btn {
+    0%,100% { box-shadow: 0 8px 30px rgba(255,107,53,0.5); }
+    50% { box-shadow: 0 8px 50px rgba(255,107,53,0.8); }
+  }
+
+  /* BACK TO TOP */
+  #back-top {
+    position: fixed; bottom: 2rem; left: 2rem;
+    z-index: 800;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(10px);
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; opacity: 0; transform: translateY(20px);
+    transition: all 0.3s;
+    color: var(--saffron); font-size: 1.2rem;
+  }
+  #back-top.visible { opacity: 1; transform: translateY(0); }
+  #back-top:hover { background: rgba(255,107,53,0.2); border-color: var(--saffron); }
+
+  /* HAMBURGER */
+  .ham-line {
+    display: block; width: 24px; height: 2px;
+    background: currentColor; border-radius: 2px;
+    transition: all 0.3s ease;
+  }
+
+  /* LIGHTBOX */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 9990;
+    background: rgba(0,0,0,0.95);
+    backdrop-filter: blur(20px);
+    display: none; align-items: center; justify-content: center;
+  }
+  #lightbox.active { display: flex; }
+
+  /* WAVE SVG */
+  .wave-divider { overflow: hidden; line-height: 0; }
+
+  /* REVEAL ANIMATION */
+  .reveal { opacity: 0; transform: translateY(40px); }
+  .reveal.visible { opacity: 1; transform: translateY(0); transition: all 0.7s ease; }
+
+  /* HAMBURGER MENU */
+  #mobile-menu {
+    display: none;
+    position: fixed; inset: 0; z-index: 850;
+    background: rgba(10,15,30,0.97);
+    backdrop-filter: blur(20px);
+    flex-direction: column; align-items: center; justify-content: center;
+    gap: 2rem;
+  }
+  #mobile-menu.open { display: flex; }
+  .light-mode #mobile-menu { background: rgba(248,245,240,0.97); }
+
+  /* DARK/LIGHT toggle */
+  #theme-toggle {
+    width: 48px; height: 26px; border-radius: 13px;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+    cursor: pointer; position: relative; transition: background 0.3s;
+  }
+  #theme-toggle::after {
+    content: ''; position: absolute;
+    width: 20px; height: 20px; border-radius: 50%;
+    top: 2px; left: 3px;
+    background: var(--saffron);
+    transition: transform 0.3s;
+  }
+  .light-mode #theme-toggle::after { transform: translateX(22px); }
+
+  /* SECTION SPACING */
+  section { padding: 6rem 0; }
+
+  /* NEON BORDER */
+  .neon-border {
+    border: 1px solid transparent;
+    background: linear-gradient(var(--navy), var(--navy)) padding-box,
+                linear-gradient(135deg, var(--saffron), var(--lilac)) border-box;
+  }
+
+  /* SVG WAVE */
+  .section-wave { width: 100%; display: block; }
+
+  @media (max-width: 768px) {
+    section { padding: 4rem 0; }
+    .counter-num { font-size: 2rem; }
+  }
+
+  /* LIGHT MODE OVERRIDES */
+  .light-mode #hero {
+    background: radial-gradient(ellipse at 20% 50%, rgba(155,127,232,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(255,107,53,0.08) 0%, transparent 50%),
+                #F8F5F0;
+  }
+  .light-mode .glass-card,
+  .light-mode .work-card,
+  .light-mode .stat-card,
+  .light-mode .testimonial-card,
+  .light-mode .donation-card {
+    background: rgba(255,255,255,0.6);
+    border-color: rgba(0,0,0,0.1);
+  }
+  .light-mode .form-input {
+    background: rgba(255,255,255,0.8);
+    border-color: rgba(0,0,0,0.15);
+    color: #1A1A2E;
+  }
+  .light-mode footer { background: #1A1A2E; }
+  .light-mode #loader { background: #F8F5F0; }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-wing"></div>
+  <p style="margin-top:1.5rem;font-family:'Syne',sans-serif;font-size:1.25rem;letter-spacing:0.1em;color:var(--saffron);">NayePankh</p>
+  <p style="margin-top:0.5rem;font-size:0.8rem;color:rgba(255,255,255,0.4);letter-spacing:0.2em;">GIVING WINGS TO HOPE</p>
+</div>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-glow"></div>
+
+<!-- SCROLL PROGRESS -->
+<div id="scroll-progress"></div>
+
+<!-- FLOATING DONATE -->
+<button id="float-donate" onclick="document.getElementById('donate').scrollIntoView({behavior:'smooth'})">
+  ♥ Donate Now
+</button>
+
+<!-- BACK TO TOP -->
+<button id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- MOBILE MENU -->
+<div id="mobile-menu">
+  <button onclick="toggleMenu()" style="position:absolute;top:1.5rem;right:1.5rem;background:none;border:none;cursor:none;font-size:1.5rem;color:inherit;">✕</button>
+  <a href="#about" onclick="toggleMenu()" style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700;color:inherit;text-decoration:none;" class="nav-link">About</a>
+  <a href="#work" onclick="toggleMenu()" style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700;color:inherit;text-decoration:none;" class="nav-link">Our Work</a>
+  <a href="#impact" onclick="toggleMenu()" style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700;color:inherit;text-decoration:none;" class="nav-link">Impact</a>
+  <a href="#gallery" onclick="toggleMenu()" style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700;color:inherit;text-decoration:none;" class="nav-link">Gallery</a>
+  <a href="#volunteer" onclick="toggleMenu()" style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700;color:inherit;text-decoration:none;" class="nav-link">Volunteer</a>
+  <a href="#donate" onclick="toggleMenu()" style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700;color:inherit;text-decoration:none;" class="nav-link">Donate</a>
+</div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;">
+    <!-- Logo -->
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <div style="width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--saffron),var(--lilac));display:flex;align-items:center;justify-content:center;font-size:1.25rem;">🕊</div>
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;line-height:1.1;">NayePankh</div>
+        <div style="font-size:0.65rem;letter-spacing:0.12em;opacity:0.5;text-transform:uppercase;">Foundation</div>
+      </div>
+    </div>
+    <!-- Desktop Nav -->
+    <div class="hidden md:flex" style="gap:2rem;align-items:center;">
+      <a href="#about" style="font-size:0.9rem;font-weight:500;color:inherit;text-decoration:none;" class="nav-link">About</a>
+      <a href="#work" style="font-size:0.9rem;font-weight:500;color:inherit;text-decoration:none;" class="nav-link">Our Work</a>
+      <a href="#impact" style="font-size:0.9rem;font-weight:500;color:inherit;text-decoration:none;" class="nav-link">Impact</a>
+      <a href="#gallery" style="font-size:0.9rem;font-weight:500;color:inherit;text-decoration:none;" class="nav-link">Gallery</a>
+      <a href="#volunteer" style="font-size:0.9rem;font-weight:500;color:inherit;text-decoration:none;" class="nav-link">Volunteer</a>
+      <a href="#contact" style="font-size:0.9rem;font-weight:500;color:inherit;text-decoration:none;" class="nav-link">Contact</a>
+      <button id="theme-toggle" onclick="toggleTheme()" title="Toggle theme"></button>
+      <a href="#donate" class="btn-primary" style="padding:0.6rem 1.5rem;font-size:0.85rem;text-decoration:none;"><span>Donate ♥</span></a>
+    </div>
+    <!-- Mobile Hamburger -->
+    <div class="flex md:hidden" style="align-items:center;gap:1rem;">
+      <button id="theme-toggle-mob" onclick="toggleTheme()" style="width:38px;height:22px;border-radius:11px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);cursor:none;position:relative;">
+        <span style="position:absolute;width:16px;height:16px;border-radius:50%;background:var(--saffron);top:2px;left:2px;transition:transform 0.3s;" id="mob-toggle-dot"></span>
+      </button>
+      <button onclick="toggleMenu()" style="background:none;border:none;cursor:none;display:flex;flex-direction:column;gap:5px;padding:4px;">
+        <span class="ham-line"></span>
+        <span class="ham-line"></span>
+        <span class="ham-line" style="width:16px;"></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<section id="hero">
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- Gradient blobs -->
+  <div class="hero-blob" style="width:600px;height:600px;background:radial-gradient(circle,rgba(155,127,232,0.3),transparent);top:-100px;right:-100px;"></div>
+  <div class="hero-blob" style="width:400px;height:400px;background:radial-gradient(circle,rgba(255,107,53,0.2),transparent);bottom:0;left:-50px;animation-delay:-4s;"></div>
+
+  <div style="position:relative;z-index:10;max-width:900px;margin:0 auto;text-align:center;padding:2rem;">
+    <div style="display:inline-flex;align-items:center;gap:0.75rem;background:rgba(255,107,53,0.1);border:1px solid rgba(255,107,53,0.3);border-radius:50px;padding:0.5rem 1.25rem;margin-bottom:2rem;">
+      <span style="width:8px;height:8px;background:var(--saffron);border-radius:50%;animation:pulse-btn 1.5s infinite;"></span>
+      <span style="font-size:0.8rem;font-weight:500;color:var(--saffron);">Student-led NGO Since 2020</span>
+    </div>
+
+    <h1 style="font-family:'Syne',sans-serif;font-size:clamp(2.5rem,7vw,5rem);font-weight:800;line-height:1.1;margin-bottom:1.5rem;">
+      Giving Wings<br />
+      <span class="grad-text">To Hope</span>
+    </h1>
+
+    <p style="font-size:clamp(1rem,2.5vw,1.2rem);opacity:0.7;max-width:600px;margin:0 auto 0.75rem;line-height:1.7;">
+      <span id="typed-text"></span><span class="typed-cursor">|</span>
+    </p>
+
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2.5rem;">
+      <a href="#donate" class="btn-primary" style="text-decoration:none;"><span>❤️ Donate Now</span></a>
+      <a href="#volunteer" class="btn-outline" style="text-decoration:none;">Join Volunteer Team →</a>
+    </div>
+
+    <!-- Stats -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:4rem;max-width:700px;margin-left:auto;margin-right:auto;">
+      <div class="stat-card">
+        <div style="font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:800;background:linear-gradient(135deg,var(--saffron),var(--marigold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">200K+</div>
+        <div style="font-size:0.8rem;opacity:0.6;margin-top:0.25rem;">Lives Impacted</div>
+      </div>
+      <div class="stat-card">
+        <div style="font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:800;background:linear-gradient(135deg,var(--lilac),var(--lilac-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">1000+</div>
+        <div style="font-size:0.8rem;opacity:0.6;margin-top:0.25rem;">Volunteers</div>
+      </div>
+      <div class="stat-card">
+        <div style="font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:800;background:linear-gradient(135deg,var(--marigold),var(--saffron));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">15+</div>
+        <div style="font-size:0.8rem;opacity:0.6;margin-top:0.25rem;">Cities Reached</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave bottom -->
+  <div style="position:absolute;bottom:0;left:0;right:0;">
+    <svg viewBox="0 0 1440 80" class="section-wave" style="fill:#111827;" preserveAspectRatio="none">
+      <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ===================== ABOUT ===================== -->
+<section id="about" style="background:#111827;position:relative;">
+  <div style="max-width:1200px;margin:0 auto;padding:0 2rem;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;" class="md:grid-cols-2">
+
+      <!-- Left: story -->
+      <div class="reveal">
+        <span class="section-label">Our Story</span>
+        <h2 class="section-title" style="font-size:clamp(2rem,4vw,3rem);margin-bottom:1.5rem;">Born in Crisis,<br /><span class="grad-text">Built with Heart</span></h2>
+        <p style="opacity:0.7;line-height:1.8;margin-bottom:1.5rem;">
+          In 2020, when COVID-19 brought the world to a standstill, a group of college students in India refused to stand still. They took to the streets — distributing rations, delivering medicines, and being there for those the system forgot.
+        </p>
+        <p style="opacity:0.7;line-height:1.8;margin-bottom:2rem;">
+          NayePankh — meaning "New Wings" — was born from that urgent empathy. What started as a WhatsApp group of 12 students now spans 15 cities, with thousands of volunteers working across education, food security, women's health, and climate consciousness.
+        </p>
+
+        <!-- Mission/Vision cards -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div class="glass-card" style="padding:1.25rem;">
+            <div style="font-size:1.5rem;margin-bottom:0.5rem;">🎯</div>
+            <div style="font-weight:700;font-size:0.95rem;margin-bottom:0.4rem;">Our Mission</div>
+            <div style="font-size:0.82rem;opacity:0.6;line-height:1.6;">Empower every underprivileged individual through sustainable, community-led change.</div>
+          </div>
+          <div class="glass-card" style="padding:1.25rem;">
+            <div style="font-size:1.5rem;margin-bottom:0.5rem;">🌅</div>
+            <div style="font-weight:700;font-size:0.95rem;margin-bottom:0.4rem;">Our Vision</div>
+            <div style="font-size:0.82rem;opacity:0.6;line-height:1.6;">An India where no child goes hungry and every person has dignity and opportunity.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Timeline -->
+      <div class="reveal" style="transition-delay:0.2s;">
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div style="font-weight:700;color:var(--saffron);">April 2020</div>
+          <h4 style="font-weight:700;margin:0.25rem 0;">The Beginning</h4>
+          <p style="font-size:0.85rem;opacity:0.6;line-height:1.6;">12 students in Nagpur start distributing food packets to daily-wage workers during lockdown.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background:var(--lilac);box-shadow:0 0 12px rgba(155,127,232,0.6);"></div>
+          <div style="font-weight:700;color:var(--lilac);">2021</div>
+          <h4 style="font-weight:700;margin:0.25rem 0;">Official Registration</h4>
+          <p style="font-size:0.85rem;opacity:0.6;line-height:1.6;">NayePankh Foundation gets officially registered. Launches education and hygiene programs.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background:var(--marigold);box-shadow:0 0 12px rgba(255,179,71,0.6);"></div>
+          <div style="font-weight:700;color:var(--marigold);">2022–23</div>
+          <h4 style="font-weight:700;margin:0.25rem 0;">National Expansion</h4>
+          <p style="font-size:0.85rem;opacity:0.6;line-height:1.6;">Expanded to 10+ cities. 500+ active volunteers. Partnered with colleges and corporates.</p>
+        </div>
+        <div class="timeline-item" style="padding-bottom:0;">
+          <div class="timeline-dot" style="background:var(--saffron);box-shadow:0 0 12px rgba(255,107,53,0.6);"></div>
+          <div style="font-weight:700;color:var(--saffron);">Today</div>
+          <h4 style="font-weight:700;margin:0.25rem 0;">200K+ Lives</h4>
+          <p style="font-size:0.85rem;opacity:0.6;line-height:1.6;">200,000+ lives touched. 15 cities. Still 100% student-led. Still 100% passionate.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="position:absolute;bottom:0;left:0;right:0;">
+    <svg viewBox="0 0 1440 60" class="section-wave" style="fill:var(--navy);" preserveAspectRatio="none">
+      <path d="M0,30 C480,60 960,0 1440,30 L1440,60 L0,60 Z"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ===================== OUR WORK ===================== -->
+<section id="work" style="background:var(--navy);position:relative;">
+  <div style="max-width:1200px;margin:0 auto;padding:0 2rem;">
+    <div style="text-align:center;margin-bottom:4rem;" class="reveal">
+      <span class="section-label">What We Do</span>
+      <h2 class="section-title" style="font-size:clamp(2rem,4vw,3rem);">Six Pillars of <span class="grad-text">Change</span></h2>
+      <p style="opacity:0.6;max-width:500px;margin:1rem auto;line-height:1.7;">Every initiative is youth-driven, community-first, and built for lasting impact.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;">
+
+      <div class="work-card reveal">
+        <div class="work-icon" style="background:linear-gradient(135deg,rgba(255,107,53,0.2),rgba(255,179,71,0.2));border:1px solid rgba(255,107,53,0.3);">🍱</div>
+        <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.2rem;margin-bottom:0.75rem;">Food Distribution</h3>
+        <p style="font-size:0.875rem;opacity:0.65;line-height:1.7;">Weekly drives feeding 1,000+ underprivileged families. No hunger, no exceptions.</p>
+        <div style="margin-top:1.25rem;font-size:0.8rem;color:var(--saffron);font-weight:600;">50,000+ meals served →</div>
+      </div>
+
+      <div class="work-card reveal" style="transition-delay:0.1s;">
+        <div class="work-icon" style="background:linear-gradient(135deg,rgba(155,127,232,0.2),rgba(196,176,245,0.2));border:1px solid rgba(155,127,232,0.3);">📚</div>
+        <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.2rem;margin-bottom:0.75rem;">Education for Children</h3>
+        <p style="font-size:0.875rem;opacity:0.65;line-height:1.7;">Free tutoring, books, and scholarships for children from low-income households.</p>
+        <div style="margin-top:1.25rem;font-size:0.8rem;color:var(--lilac);font-weight:600;">2,000+ children supported →</div>
+      </div>
+
+      <div class="work-card reveal" style="transition-delay:0.2s;">
+        <div class="work-icon" style="background:linear-gradient(135deg,rgba(255,179,71,0.2),rgba(255,107,53,0.2));border:1px solid rgba(255,179,71,0.3);">🌸</div>
+        <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.2rem;margin-bottom:0.75rem;">Women Hygiene Awareness</h3>
+        <p style="font-size:0.875rem;opacity:0.65;line-height:1.7;">Breaking taboos. Distributing sanitary pads and running dignity workshops for women.</p>
+        <div style="margin-top:1.25rem;font-size:0.8rem;color:var(--marigold);font-weight:600;">10,000+ women reached →</div>
+      </div>
+
+      <div class="work-card reveal" style="transition-delay:0.3s;">
+        <div class="work-icon" style="background:linear-gradient(135deg,rgba(155,127,232,0.2),rgba(255,107,53,0.1));border:1px solid rgba(155,127,232,0.3);">👕</div>
+        <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.2rem;margin-bottom:0.75rem;">Clothing Donations</h3>
+        <p style="font-size:0.875rem;opacity:0.65;line-height:1.7;">Seasonal clothing drives collecting and redistributing garments to street families.</p>
+        <div style="margin-top:1.25rem;font-size:0.8rem;color:var(--saffron);font-weight:600;">25,000+ garments donated →</div>
+      </div>
+
+      <div class="work-card reveal" style="transition-delay:0.4s;">
+        <div class="work-icon" style="background:linear-gradient(135deg,rgba(52,211,153,0.2),rgba(155,127,232,0.1));border:1px solid rgba(52,211,153,0.3);">🐾</div>
+        <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.2rem;margin-bottom:0.75rem;">Animal Welfare</h3>
+        <p style="font-size:0.875rem;opacity:0.65;line-height:1.7;">Feeding stray animals, organizing rescue drives, and promoting compassion for all beings.</p>
+        <div style="margin-top:1.25rem;font-size:0.8rem;color:#34D399;font-weight:600;">Active in 8 cities →</div>
+      </div>
+
+      <div class="work-card reveal" style="transition-delay:0.5s;">
+        <div class="work-icon" style="background:linear-gradient(135deg,rgba(255,107,53,0.2),rgba(155,127,232,0.2));border:1px solid rgba(255,107,53,0.3);">⚡</div>
+        <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.2rem;margin-bottom:0.75rem;">Youth Empowerment</h3>
+        <p style="font-size:0.875rem;opacity:0.65;line-height:1.7;">Skill workshops, leadership training, and internship programs turning students into changemakers.</p>
+        <div style="margin-top:1.25rem;font-size:0.8rem;color:var(--saffron);font-weight:600;">500+ youth trained →</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div style="position:absolute;bottom:0;left:0;right:0;">
+    <svg viewBox="0 0 1440 60" class="section-wave" style="fill:#111827;" preserveAspectRatio="none">
+      <path d="M0,20 C360,60 1080,0 1440,40 L1440,60 L0,60 Z"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ===================== IMPACT ===================== -->
+<section id="impact" style="background:#111827;position:relative;">
+  <div style="max-width:1200px;margin:0 auto;padding:0 2rem;">
+    <div style="text-align:center;margin-bottom:4rem;" class="reveal">
+      <span class="section-label">Our Impact</span>
+      <h2 class="section-title" style="font-size:clamp(2rem,4vw,3rem);">Numbers That <span class="grad-text">Matter</span></h2>
+    </div>
+
+    <!-- Big counters -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2rem;margin-bottom:4rem;" class="reveal">
+      <div style="text-align:center;">
+        <div class="counter-num" data-target="200000">0</div>
+        <div style="font-size:0.9rem;opacity:0.6;margin-top:0.5rem;">Lives Impacted</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="counter-num" data-target="50000">0</div>
+        <div style="font-size:0.9rem;opacity:0.6;margin-top:0.5rem;">Meals Distributed</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="counter-num" data-target="1000">0</div>
+        <div style="font-size:0.9rem;opacity:0.6;margin-top:0.5rem;">Active Volunteers</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="counter-num" data-target="15">0</div>
+        <div style="font-size:0.9rem;opacity:0.6;margin-top:0.5rem;">Cities Covered</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="counter-num" data-target="2000">0</div>
+        <div style="font-size:0.9rem;opacity:0.6;margin-top:0.5rem;">Children in Education</div>
+      </div>
+    </div>
+
+    <!-- Progress bars -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start;" class="reveal">
+      <div style="display:flex;flex-direction:column;gap:1.5rem;">
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.6rem;font-size:0.9rem;">
+            <span>Food Distribution</span><span style="color:var(--saffron);">85%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" data-width="85"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.6rem;font-size:0.9rem;">
+            <span>Education Reach</span><span style="color:var(--lilac);">72%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" data-width="72" style="background:linear-gradient(90deg,var(--lilac),var(--lilac-light));"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.6rem;font-size:0.9rem;">
+            <span>Women Hygiene Programs</span><span style="color:var(--marigold);">68%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" data-width="68" style="background:linear-gradient(90deg,var(--marigold),var(--saffron));"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.6rem;font-size:0.9rem;">
+            <span>Clothing Drives</span><span style="color:#34D399;">91%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" data-width="91" style="background:linear-gradient(90deg,#34D399,#059669);"></div></div>
+        </div>
+      </div>
+
+      <!-- Testimonials -->
+      <div>
+        <div id="testimonial-container">
+          <div class="testimonial-card" id="testimonial-card">
+            <div style="font-size:2.5rem;color:var(--saffron);line-height:1;margin-bottom:1rem;">"</div>
+            <p id="testimonial-text" style="font-style:italic;opacity:0.8;line-height:1.8;margin-bottom:1.5rem;">NayePankh didn't just give us food — they gave us hope. When COVID took everything from us, these young people showed up at our door.</p>
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+              <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--saffron),var(--lilac));display:flex;align-items:center;justify-content:center;font-weight:700;">
+                <span id="testimonial-initial">R</span>
+              </div>
+              <div>
+                <div id="testimonial-name" style="font-weight:700;font-size:0.95rem;">Ramesh Yadav</div>
+                <div id="testimonial-role" style="font-size:0.8rem;opacity:0.5;">Daily-wage worker, Nagpur</div>
+              </div>
+            </div>
+          </div>
+          <!-- Dots -->
+          <div style="display:flex;gap:0.5rem;margin-top:1rem;" id="testi-dots">
+            <button onclick="goTestimonial(0)" class="testi-dot" style="width:8px;height:8px;border-radius:50%;background:var(--saffron);border:none;cursor:none;"></button>
+            <button onclick="goTestimonial(1)" class="testi-dot" style="width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.2);border:none;cursor:none;"></button>
+            <button onclick="goTestimonial(2)" class="testi-dot" style="width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.2);border:none;cursor:none;"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="position:absolute;bottom:0;left:0;right:0;">
+    <svg viewBox="0 0 1440 60" class="section-wave" style="fill:var(--navy);" preserveAspectRatio="none">
+      <path d="M0,40 C720,0 1080,60 1440,20 L1440,60 L0,60 Z"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ===================== GALLERY ===================== -->
+<section id="gallery" style="background:var(--navy);position:relative;">
+  <div style="max-width:1200px;margin:0 auto;padding:0 2rem;">
+    <div style="text-align:center;margin-bottom:4rem;" class="reveal">
+      <span class="section-label">Gallery</span>
+      <h2 class="section-title" style="font-size:clamp(2rem,4vw,3rem);">Moments of <span class="grad-text">Change</span></h2>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto;gap:1rem;" class="reveal" id="gallery-grid">
+      <!-- Using gradient placeholders as representative NGO scenes -->
+      <div class="gallery-item" style="height:260px;background:linear-gradient(135deg,#1a0a05,#3d1a0a);" onclick="openLightbox(0)">
+        <div style="width:100%;height:100%;background:linear-gradient(135deg,rgba(255,107,53,0.3),rgba(255,179,71,0.1));display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:3rem;">🍱</div>
+        <div class="gallery-overlay"><p style="font-weight:600;font-size:0.9rem;">Food Distribution Drive</p></div>
+      </div>
+      <div class="gallery-item" style="height:260px;grid-row:span 2;background:linear-gradient(135deg,#0a0a1a,#1a0a3d);" onclick="openLightbox(1)">
+        <div style="width:100%;height:100%;background:linear-gradient(135deg,rgba(155,127,232,0.3),rgba(196,176,245,0.1));display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:4rem;">📚</div>
+        <div class="gallery-overlay"><p style="font-weight:600;font-size:0.9rem;">Education Camp</p></div>
+      </div>
+      <div class="gallery-item" style="height:260px;background:linear-gradient(135deg,#0a1a0a,#0a2d0a);" onclick="openLightbox(2)">
+        <div style="width:100%;height:100%;background:linear-gradient(135deg,rgba(52,211,153,0.3),rgba(5,150,105,0.1));display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:3rem;">🌸</div>
+        <div class="gallery-overlay"><p style="font-weight:600;font-size:0.9rem;">Women Hygiene Workshop</p></div>
+      </div>
+      <div class="gallery-item" style="height:200px;background:linear-gradient(135deg,#1a1a0a,#2d2d0a);" onclick="openLightbox(3)">
+        <div style="width:100%;height:100%;background:linear-gradient(135deg,rgba(255,179,71,0.3),rgba(255,107,53,0.1));display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:3rem;">👕</div>
+        <div class="gallery-overlay"><p style="font-weight:600;font-size:0.9rem;">Clothing Drive</p></div>
+      </div>
+      <div class="gallery-item" style="height:200px;background:linear-gradient(135deg,#0a1a1a,#0a2d2d);" onclick="openLightbox(4)">
+        <div style="width:100%;height:100%;background:linear-gradient(135deg,rgba(56,189,248,0.3),rgba(14,165,233,0.1));display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:3rem;">⚡</div>
+        <div class="gallery-overlay"><p style="font-weight:600;font-size:0.9rem;">Youth Leadership Summit</p></div>
+      </div>
+      <div class="gallery-item" style="height:200px;background:linear-gradient(135deg,#1a0a1a,#2d0a2d);" onclick="openLightbox(5)">
+        <div style="width:100%;height:100%;background:linear-gradient(135deg,rgba(244,114,182,0.3),rgba(168,85,247,0.1));display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:3rem;">🐾</div>
+        <div class="gallery-overlay"><p style="font-weight:600;font-size:0.9rem;">Animal Welfare Drive</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Lightbox -->
+<div id="lightbox" onclick="closeLightbox()">
+  <div style="position:relative;max-width:600px;max-height:70vh;border-radius:20px;overflow:hidden;background:#111827;padding:3rem;text-align:center;" onclick="event.stopPropagation()">
+    <div id="lightbox-emoji" style="font-size:5rem;margin-bottom:1rem;"></div>
+    <h3 id="lightbox-title" style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700;margin-bottom:0.75rem;"></h3>
+    <p id="lightbox-desc" style="opacity:0.6;line-height:1.7;"></p>
+    <button onclick="closeLightbox()" style="margin-top:1.5rem;background:none;border:1px solid rgba(255,255,255,0.2);color:inherit;padding:0.6rem 1.5rem;border-radius:50px;cursor:none;font-family:'Inter',sans-serif;">Close</button>
+  </div>
+</div>
+
+<!-- ===================== VOLUNTEER ===================== -->
+<section id="volunteer" style="background:#111827;position:relative;">
+  <div style="max-width:1200px;margin:0 auto;padding:0 2rem;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;">
+
+      <div class="reveal">
+        <span class="section-label">Get Involved</span>
+        <h2 class="section-title" style="font-size:clamp(2rem,4vw,3rem);margin-bottom:1.5rem;">Be the Change.<br /><span class="grad-text">Volunteer.</span></h2>
+        <p style="opacity:0.7;line-height:1.8;margin-bottom:2rem;">NayePankh runs entirely on student energy. If you're 16 or older and want to do something meaningful, your wings are ready.</p>
+
+        <div style="display:flex;flex-direction:column;gap:1rem;">
+          <div class="glass-card" style="padding:1rem 1.25rem;display:flex;align-items:center;gap:1rem;">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(255,107,53,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">🎓</div>
+            <div><div style="font-weight:600;font-size:0.9rem;">Earn a Certificate</div><div style="font-size:0.8rem;opacity:0.55;">Official NGO volunteering certificate for your portfolio</div></div>
+          </div>
+          <div class="glass-card" style="padding:1rem 1.25rem;display:flex;align-items:center;gap:1rem;">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(155,127,232,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">🌐</div>
+            <div><div style="font-weight:600;font-size:0.9rem;">Build Real Skills</div><div style="font-size:0.8rem;opacity:0.55;">Leadership, event management, social media, community work</div></div>
+          </div>
+          <div class="glass-card" style="padding:1rem 1.25rem;display:flex;align-items:center;gap:1rem;">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(255,179,71,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">💛</div>
+            <div><div style="font-weight:600;font-size:0.9rem;">Feel the Impact</div><div style="font-size:0.8rem;opacity:0.55;">See real change happen through your hands and heart</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Registration form -->
+      <div class="reveal" style="transition-delay:0.2s;">
+        <div class="glass-card" style="padding:2.5rem;">
+          <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.4rem;margin-bottom:1.75rem;">Register as Volunteer</h3>
+          <div style="display:flex;flex-direction:column;gap:1rem;">
+            <input type="text" placeholder="Full Name" class="form-input" />
+            <input type="email" placeholder="Email Address" class="form-input" />
+            <input type="tel" placeholder="Phone Number" class="form-input" />
+            <input type="text" placeholder="City" class="form-input" />
+            <select class="form-input" style="appearance:none;">
+              <option value="" disabled selected>Area of Interest</option>
+              <option>Food Distribution</option>
+              <option>Education</option>
+              <option>Women Hygiene</option>
+              <option>Clothing Drive</option>
+              <option>Social Media / Content</option>
+              <option>Animal Welfare</option>
+            </select>
+            <button class="btn-primary" style="width:100%;justify-content:center;" onclick="submitVolunteer(this)">
+              <span>✦ Join the Movement</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div style="position:absolute;bottom:0;left:0;right:0;">
+    <svg viewBox="0 0 1440 60" class="section-wave" style="fill:var(--navy);" preserveAspectRatio="none">
+      <path d="M0,20 C480,60 960,0 1440,30 L1440,60 L0,60 Z"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ===================== DONATION ===================== -->
+<section id="donate" style="background:var(--navy);position:relative;">
+  <div style="max-width:1000px;margin:0 auto;padding:0 2rem;">
+    <div style="text-align:center;margin-bottom:3rem;" class="reveal">
+      <span class="section-label">Support Us</span>
+      <h2 class="section-title" style="font-size:clamp(2rem,4vw,3rem);">Every Rupee <span class="grad-text">Saves a Life</span></h2>
+      <p style="opacity:0.6;max-width:500px;margin:1rem auto;line-height:1.7;">100% of your donation goes directly to the ground. No large office. No wastage. Just impact.</p>
+    </div>
+
+    <div class="glass-card reveal" style="padding:3rem;">
+      <!-- Amount cards -->
+      <p style="font-weight:600;margin-bottom:1rem;opacity:0.8;">Choose an Amount (₹)</p>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;" id="donation-amounts">
+        <div class="donation-card active" onclick="selectDonation(this,'100')"><div style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;">₹100</div><div style="font-size:0.72rem;opacity:0.6;margin-top:0.25rem;">Feeds 1 child</div></div>
+        <div class="donation-card" onclick="selectDonation(this,'500')"><div style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;">₹500</div><div style="font-size:0.72rem;opacity:0.6;margin-top:0.25rem;">Hygiene kit for girl</div></div>
+        <div class="donation-card" onclick="selectDonation(this,'1000')"><div style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;">₹1000</div><div style="font-size:0.72rem;opacity:0.6;margin-top:0.25rem;">Scholarship support</div></div>
+        <div class="donation-card" onclick="selectDonation(this,'2000')"><div style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;">₹2000</div><div style="font-size:0.72rem;opacity:0.6;margin-top:0.25rem;">Feed 20 families</div></div>
+      </div>
+
+      <input type="text" placeholder="Or enter custom amount (₹)" class="form-input" style="margin-bottom:1.5rem;" id="custom-amount" />
+
+      <!-- Payment methods -->
+      <p style="font-weight:600;margin-bottom:1rem;opacity:0.8;">Payment Method</p>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:2rem;">
+        <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:10px;padding:0.6rem 1.25rem;font-size:0.85rem;display:flex;align-items:center;gap:0.5rem;cursor:pointer;transition:border-color 0.3s;" class="pay-method active-pay" onclick="selectPay(this)">
+          <span style="font-size:1.1rem;">📱</span> UPI
+        </div>
+        <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:10px;padding:0.6rem 1.25rem;font-size:0.85rem;display:flex;align-items:center;gap:0.5rem;cursor:pointer;transition:border-color 0.3s;" onclick="selectPay(this)">
+          <span style="font-size:1.1rem;">💳</span> Card
+        </div>
+        <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:10px;padding:0.6rem 1.25rem;font-size:0.85rem;display:flex;align-items:center;gap:0.5rem;cursor:pointer;transition:border-color 0.3s;" onclick="selectPay(this)">
+          <span style="font-size:1.1rem;">🏦</span> Net Banking
+        </div>
+      </div>
+
+      <button class="btn-primary" style="width:100%;justify-content:center;font-size:1.1rem;padding:1rem;" onclick="submitDonation(this)">
+        <span>❤️ Donate Securely</span>
+      </button>
+
+      <!-- Trust badges -->
+      <div style="display:flex;justify-content:center;gap:2rem;margin-top:1.5rem;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.78rem;opacity:0.55;"><span>🔒</span>SSL Secure</div>
+        <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.78rem;opacity:0.55;"><span>✅</span>80G Tax Exempt</div>
+        <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.78rem;opacity:0.55;"><span>📋</span>FCRA Registered</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CONTACT ===================== -->
+<section id="contact" style="background:#111827;position:relative;">
+  <div style="max-width:1100px;margin:0 auto;padding:0 2rem;">
+    <div style="text-align:center;margin-bottom:4rem;" class="reveal">
+      <span class="section-label">Get In Touch</span>
+      <h2 class="section-title" style="font-size:clamp(2rem,4vw,3rem);">We'd Love to <span class="grad-text">Hear From You</span></h2>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:4rem;" class="reveal">
+
+      <div>
+        <div style="display:flex;flex-direction:column;gap:1.5rem;margin-bottom:2rem;">
+          <div style="display:flex;align-items:flex-start;gap:1rem;">
+            <div style="width:44px;height:44px;border-radius:12px;background:rgba(255,107,53,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem;">📧</div>
+            <div>
+              <div style="font-weight:600;margin-bottom:0.2rem;">Email</div>
+              <div style="opacity:0.6;font-size:0.9rem;">nayepankhfoundation@gmail.com</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:1rem;">
+            <div style="width:44px;height:44px;border-radius:12px;background:rgba(155,127,232,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem;">📍</div>
+            <div>
+              <div style="font-weight:600;margin-bottom:0.2rem;">Location</div>
+              <div style="opacity:0.6;font-size:0.9rem;">Nagpur, Maharashtra, India<br />(Active in 15+ cities)</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:1rem;">
+            <div style="width:44px;height:44px;border-radius:12px;background:rgba(255,179,71,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem;">📱</div>
+            <div>
+              <div style="font-weight:600;margin-bottom:0.2rem;">Social Media</div>
+              <div style="display:flex;gap:0.75rem;margin-top:0.5rem;flex-wrap:wrap;">
+                <a href="#" style="color:var(--saffron);text-decoration:none;font-size:0.85rem;border:1px solid rgba(255,107,53,0.3);padding:0.3rem 0.8rem;border-radius:50px;transition:all 0.3s;" class="nav-link">Instagram</a>
+                <a href="#" style="color:var(--lilac);text-decoration:none;font-size:0.85rem;border:1px solid rgba(155,127,232,0.3);padding:0.3rem 0.8rem;border-radius:50px;transition:all 0.3s;" class="nav-link">LinkedIn</a>
+                <a href="#" style="color:var(--marigold);text-decoration:none;font-size:0.85rem;border:1px solid rgba(255,179,71,0.3);padding:0.3rem 0.8rem;border-radius:50px;transition:all 0.3s;" class="nav-link">Twitter</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Form -->
+      <div class="glass-card" style="padding:2.5rem;">
+        <div style="display:flex;flex-direction:column;gap:1rem;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <input type="text" placeholder="Your Name" class="form-input" />
+            <input type="email" placeholder="Email Address" class="form-input" />
+          </div>
+          <input type="text" placeholder="Subject" class="form-input" />
+          <textarea placeholder="Your message..." class="form-input" rows="5" style="resize:vertical;"></textarea>
+          <button class="btn-primary" style="width:100%;justify-content:center;" onclick="submitContact(this)">
+            <span>Send Message →</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer style="background:#060a15;padding:4rem 0 2rem;position:relative;">
+  <!-- Wave top -->
+  <div style="position:absolute;top:-1px;left:0;right:0;">
+    <svg viewBox="0 0 1440 60" class="section-wave" style="fill:#060a15;" preserveAspectRatio="none">
+      <path d="M0,30 C360,60 1080,0 1440,40 L1440,0 L0,0 Z"/>
+    </svg>
+  </div>
+
+  <div style="max-width:1200px;margin:0 auto;padding:0 2rem;">
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:3rem;margin-bottom:3rem;">
+
+      <!-- Brand -->
+      <div>
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.25rem;">
+          <div style="width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--saffron),var(--lilac));display:flex;align-items:center;justify-content:center;font-size:1.25rem;">🕊</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;">NayePankh Foundation</div>
+        </div>
+        <p style="opacity:0.5;font-size:0.875rem;line-height:1.8;max-width:260px;">Giving wings to those who never had a chance to fly. Student-led. Community-driven. Permanently hopeful.</p>
+        <div style="display:flex;gap:0.75rem;margin-top:1.5rem;">
+          <a href="#" style="width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:0.9rem;text-decoration:none;transition:all 0.3s;" class="social-icon">📸</a>
+          <a href="#" style="width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:0.9rem;text-decoration:none;transition:all 0.3s;" class="social-icon">💼</a>
+          <a href="#" style="width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:0.9rem;text-decoration:none;transition:all 0.3s;" class="social-icon">🐦</a>
+          <a href="#" style="width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:0.9rem;text-decoration:none;transition:all 0.3s;" class="social-icon">▶️</a>
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div>
+        <h4 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1.25rem;font-size:0.95rem;">Quick Links</h4>
+        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+          <a href="#about" style="color:inherit;text-decoration:none;opacity:0.5;font-size:0.875rem;transition:opacity 0.3s;" class="nav-link">About Us</a>
+          <a href="#work" style="color:inherit;text-decoration:none;opacity:0.5;font-size:0.875rem;transition:opacity 0.3s;" class="nav-link">Our Work</a>
+          <a href="#impact" style="color:inherit;text-decoration:none;opacity:0.5;font-size:0.875rem;transition:opacity 0.3s;" class="nav-link">Impact</a>
+          <a href="#volunteer" style="color:inherit;text-decoration:none;opacity:0.5;font-size:0.875rem;transition:opacity 0.3s;" class="nav-link">Volunteer</a>
+          <a href="#donate" style="color:inherit;text-decoration:none;opacity:0.5;font-size:0.875rem;transition:opacity 0.3s;" class="nav-link">Donate</a>
+        </div>
+      </div>
+
+      <!-- Programs -->
+      <div>
+        <h4 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1.25rem;font-size:0.95rem;">Programs</h4>
+        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+          <span style="opacity:0.5;font-size:0.875rem;">Food Distribution</span>
+          <span style="opacity:0.5;font-size:0.875rem;">Education Drive</span>
+          <span style="opacity:0.5;font-size:0.875rem;">Women Hygiene</span>
+          <span style="opacity:0.5;font-size:0.875rem;">Clothing Donation</span>
+          <span style="opacity:0.5;font-size:0.875rem;">Animal Welfare</span>
+        </div>
+      </div>
+
+      <!-- Newsletter -->
+      <div>
+        <h4 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1.25rem;font-size:0.95rem;">Stay Updated</h4>
+        <p style="opacity:0.5;font-size:0.85rem;line-height:1.7;margin-bottom:1rem;">Get our monthly impact reports and stories delivered to your inbox.</p>
+        <div style="display:flex;gap:0.5rem;">
+          <input type="email" placeholder="Your email" class="form-input" style="border-radius:10px 0 0 10px;border-right:none;" />
+          <button style="background:linear-gradient(135deg,var(--saffron),var(--marigold));border:none;padding:0.85rem 1rem;border-radius:0 10px 10px 0;cursor:none;font-size:1rem;">→</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+      <p style="opacity:0.35;font-size:0.8rem;">© 2024 NayePankh Foundation. Made with ❤️ by Indian youth.</p>
+      <div style="display:flex;gap:1.5rem;">
+        <a href="#" style="opacity:0.35;font-size:0.8rem;color:inherit;text-decoration:none;transition:opacity 0.3s;" class="nav-link">Privacy Policy</a>
+        <a href="#" style="opacity:0.35;font-size:0.8rem;color:inherit;text-decoration:none;transition:opacity 0.3s;" class="nav-link">Terms</a>
+        <a href="#" style="opacity:0.35;font-size:0.8rem;color:inherit;text-decoration:none;transition:opacity 0.3s;" class="nav-link">80G Certificate</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── LOADER ──
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      const loader = document.getElementById('loader');
+      loader.style.opacity = '0'; loader.style.transition = 'opacity 0.6s';
+      setTimeout(() => { loader.style.display = 'none'; initAnimations(); }, 600);
+    }, 1200);
+  });
+
+  // ── CURSOR ──
+  const cursor = document.getElementById('cursor');
+  const cursorGlow = document.getElementById('cursor-glow');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    setTimeout(() => {
+      cursorGlow.style.left = e.clientX + 'px';
+      cursorGlow.style.top = e.clientY + 'px';
+    }, 60);
+  });
+  document.querySelectorAll('a,button,.work-card,.gallery-item,.donation-card,.glass-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '20px'; cursor.style.height = '20px';
+      cursorGlow.style.width = '60px'; cursorGlow.style.height = '60px';
+      cursorGlow.style.borderColor = 'rgba(255,107,53,0.6)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '12px'; cursor.style.height = '12px';
+      cursorGlow.style.width = '40px'; cursorGlow.style.height = '40px';
+      cursorGlow.style.borderColor = 'rgba(255,107,53,0.4)';
+    });
+  });
+
+  // ── SCROLL PROGRESS & BACK TO TOP ──
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+    document.getElementById('scroll-progress').style.width = scrolled + '%';
+    const backTop = document.getElementById('back-top');
+    if (window.scrollY > 400) backTop.classList.add('visible');
+    else backTop.classList.remove('visible');
+    // Navbar
+    const nav = document.getElementById('navbar');
+    if (window.scrollY > 60) nav.classList.add('scrolled');
+    else nav.classList.remove('scrolled');
+    // Scroll reveals
+    document.querySelectorAll('.reveal').forEach(el => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight - 100) el.classList.add('visible');
+    });
+    // Progress bars
+    document.querySelectorAll('.progress-fill').forEach(bar => {
+      const rect = bar.getBoundingClientRect();
+      if (rect.top < window.innerHeight - 50) {
+        bar.style.width = bar.dataset.width + '%';
+      }
+    });
+    // Counters
+    animateCounters();
+  });
+
+  // ── PARTICLE CANVAS ──
+  function initParticles() {
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = window.innerWidth;
+    let H = canvas.height = window.innerHeight;
+    const particles = [];
+    for (let i = 0; i < 80; i++) {
+      particles.push({
+        x: Math.random() * W, y: Math.random() * H,
+        r: Math.random() * 2 + 0.5,
+        dx: (Math.random() - 0.5) * 0.4, dy: (Math.random() - 0.5) * 0.4,
+        alpha: Math.random() * 0.5 + 0.1,
+        color: Math.random() > 0.5 ? '255,107,53' : '155,127,232'
+      });
+    }
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      particles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${p.color},${p.alpha})`;
+        ctx.fill();
+        p.x += p.dx; p.y += p.dy;
+        if (p.x < 0 || p.x > W) p.dx *= -1;
+        if (p.y < 0 || p.y > H) p.dy *= -1;
+      });
+      // Draw connecting lines
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i+1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx*dx + dy*dy);
+          if (dist < 120) {
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `rgba(155,127,232,${0.1 * (1 - dist/120)})`;
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+    window.addEventListener('resize', () => {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    });
+  }
+
+  // ── TYPING ANIMATION ──
+  const phrases = [
+    'Empowering underprivileged communities through education, food drives, and youth-led change.',
+    'Because every child deserves a chance to learn, grow, and dream.',
+    'Because hunger has no day off. Neither do we.'
+  ];
+  let phraseIdx = 0, charIdx = 0, deleting = false;
+  function typeText() {
+    const el = document.getElementById('typed-text');
+    const phrase = phrases[phraseIdx];
+    if (!deleting) {
+      el.textContent = phrase.slice(0, ++charIdx);
+      if (charIdx === phrase.length) { deleting = true; setTimeout(typeText, 2500); return; }
+    } else {
+      el.textContent = phrase.slice(0, --charIdx);
+      if (charIdx === 0) { deleting = false; phraseIdx = (phraseIdx + 1) % phrases.length; }
+    }
+    setTimeout(typeText, deleting ? 25 : 45);
+  }
+
+  // ── COUNTER ANIMATION ──
+  let countersDone = false;
+  function animateCounters() {
+    if (countersDone) return;
+    const section = document.getElementById('impact');
+    const rect = section.getBoundingClientRect();
+    if (rect.top > window.innerHeight) return;
+    countersDone = true;
+    document.querySelectorAll('.counter-num').forEach(el => {
+      const target = parseInt(el.dataset.target);
+      const duration = 2000;
+      const start = performance.now();
+      function update(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        const value = Math.round(ease * target);
+        if (target >= 10000) el.textContent = (value >= 1000 ? (value/1000).toFixed(0) + 'K+' : value);
+        else el.textContent = value + (progress < 1 ? '' : '+');
+        if (progress < 1) requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+    });
+  }
+
+  // ── TESTIMONIALS ──
+  const testimonials = [
+    { text: "NayePankh didn't just give us food — they gave us hope. When COVID took everything from us, these young people showed up at our door.", name: "Ramesh Yadav", role: "Daily-wage worker, Nagpur", initial: "R" },
+    { text: "My daughter now goes to school because of NayePankh's education drive. I never thought this was possible for a family like ours.", name: "Sunita Devi", role: "Mother of two, Bhopal", initial: "S" },
+    { text: "As a volunteer, I've grown more in 6 months with NayePankh than in 2 years of college. This organization is changing us as much as the communities we serve.", name: "Arjun Mehta", role: "Volunteer & Student, Pune", initial: "A" }
+  ];
+  let currentTesti = 0;
+  function goTestimonial(idx) {
+    currentTesti = idx;
+    const t = testimonials[idx];
+    const card = document.getElementById('testimonial-card');
+    card.style.opacity = '0'; card.style.transform = 'translateY(10px)';
+    setTimeout(() => {
+      document.getElementById('testimonial-text').textContent = t.text;
+      document.getElementById('testimonial-name').textContent = t.name;
+      document.getElementById('testimonial-role').textContent = t.role;
+      document.getElementById('testimonial-initial').textContent = t.initial;
+      card.style.opacity = '1'; card.style.transform = 'translateY(0)';
+      card.style.transition = 'all 0.4s ease';
+      document.querySelectorAll('.testi-dot').forEach((dot, i) => {
+        dot.style.background = i === idx ? 'var(--saffron)' : 'rgba(255,255,255,0.2)';
+      });
+    }, 300);
+  }
+  setInterval(() => { goTestimonial((currentTesti + 1) % testimonials.length); }, 5000);
+
+  // ── GALLERY LIGHTBOX ──
+  const galleryData = [
+    { emoji: '🍱', title: 'Food Distribution Drive', desc: 'Every Sunday, our volunteers fan out across the city distributing freshly packed meals to workers, the elderly, and street families.' },
+    { emoji: '📚', title: 'Education Camp', desc: 'Weekend learning camps where college students teach underprivileged children everything from mathematics to spoken English.' },
+    { emoji: '🌸', title: 'Women Hygiene Workshop', desc: 'Breaking the silence around menstrual health. Our women volunteers run workshops in slums, schools, and rural areas.' },
+    { emoji: '👕', title: 'Clothing Drive', desc: 'Bi-annual collection and redistribution of clothes to those who need them most, especially before summer and winter.' },
+    { emoji: '⚡', title: 'Youth Leadership Summit', desc: 'Annual gathering of 200+ young changemakers to share ideas, build skills, and scale social impact.' },
+    { emoji: '🐾', title: 'Animal Welfare Drive', desc: 'Feeding stray dogs and cats across 8 cities, organizing vet camps, and promoting compassion for animals.' }
+  ];
+  function openLightbox(idx) {
+    const data = galleryData[idx];
+    document.getElementById('lightbox-emoji').textContent = data.emoji;
+    document.getElementById('lightbox-title').textContent = data.title;
+    document.getElementById('lightbox-desc').textContent = data.desc;
+    document.getElementById('lightbox').classList.add('active');
+  }
+  function closeLightbox() { document.getElementById('lightbox').classList.remove('active'); }
+
+  // ── DONATION ──
+  function selectDonation(el, amount) {
+    document.querySelectorAll('.donation-card').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('custom-amount').value = '';
+  }
+  function selectPay(el) {
+    document.querySelectorAll('.pay-method').forEach(p => {
+      p.style.borderColor = 'rgba(255,255,255,0.1)';
+    });
+    el.style.borderColor = 'var(--saffron)';
+  }
+  function submitDonation(btn) {
+    const span = btn.querySelector('span');
+    span.textContent = '⏳ Redirecting...';
+    btn.style.opacity = '0.7';
+    setTimeout(() => { span.textContent = '✅ Thank you for your generosity!'; btn.style.opacity = '1'; }, 1500);
+  }
+
+  // ── VOLUNTEER FORM ──
+  function submitVolunteer(btn) {
+    const span = btn.querySelector('span');
+    span.textContent = '⏳ Registering...';
+    btn.style.opacity = '0.7';
+    setTimeout(() => { span.textContent = '✅ Welcome to the movement!'; btn.style.opacity = '1'; }, 1500);
+  }
+
+  // ── CONTACT FORM ──
+  function submitContact(btn) {
+    const span = btn.querySelector('span');
+    span.textContent = '⏳ Sending...';
+    btn.style.opacity = '0.7';
+    setTimeout(() => { span.textContent = '✅ Message sent! We\'ll reply soon.'; btn.style.opacity = '1'; }, 1500);
+  }
+
+  // ── THEME TOGGLE ──
+  function toggleTheme() {
+    document.body.classList.toggle('light-mode');
+    const dot = document.getElementById('mob-toggle-dot');
+    if (dot) dot.style.transform = document.body.classList.contains('light-mode') ? 'translateX(16px)' : 'translateX(0)';
+  }
+
+  // ── MOBILE MENU ──
+  function toggleMenu() {
+    document.getElementById('mobile-menu').classList.toggle('open');
+  }
+
+  // ── INIT ALL ANIMATIONS ──
+  function initAnimations() {
+    initParticles();
+    typeText();
+    // Initial reveal check
+    document.querySelectorAll('.reveal').forEach(el => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight - 100) el.classList.add('visible');
+    });
+    // GSAP for hero entrance
+    if (typeof gsap !== 'undefined') {
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.from('#hero h1', { opacity: 0, y: 60, duration: 1, delay: 0.3, ease: 'power3.out' });
+      gsap.from('#hero .stat-card', { opacity: 0, y: 40, stagger: 0.1, duration: 0.8, delay: 0.8, ease: 'power2.out' });
+      // Work cards
+      gsap.utils.toArray('.work-card').forEach((card, i) => {
+        gsap.from(card, { scrollTrigger: { trigger: card, start: 'top 85%' }, opacity: 0, y: 50, duration: 0.6, delay: i * 0.05, ease: 'power2.out' });
+      });
+    }
+  }
+
+  // Social icon hover
+  document.querySelectorAll('.social-icon').forEach(el => {
+    el.addEventListener('mouseenter', () => { el.style.background = 'rgba(255,107,53,0.15)'; el.style.borderColor = 'rgba(255,107,53,0.4)'; });
+    el.addEventListener('mouseleave', () => { el.style.background = 'rgba(255,255,255,0.05)'; el.style.borderColor = 'rgba(255,255,255,0.1)'; });
+  });
+</script>
+</body>
+</html>
